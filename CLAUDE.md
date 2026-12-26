@@ -1,16 +1,16 @@
 # OpenClienting.org
 
-See `Design.md` for full spec.
+Open-source venture clienting knowledge base. See [Design.md](Design.md) for full spec (i18n below supersedes Design.md's English-only MVP note).
 
-## Architecture decisions
+## Commands
 
-- All taxonomy is tag-based, moderator-managed — no hardcoded enums
-- Universal lifecycle: `submitted → in_review → published | rejected` (+ optional `draft` for problems/solutions)
-- Upvotes backed by VOTE table with unique constraint; counts are cached
-- Suggested edits use JSON patch diffs (structured fields + text)
-- Author edits unrestricted but logged in EDIT_HISTORY for moderator audit
-- Success reports are moderated, visible, and attributed
-- Per-submission anonymity toggle; identity always stored server-side
-- Server Components by default, `"use client"` only when needed
-- RLS on all tables — never bypass in application code
-- `[locale]/` route prefix, English strings inline
+- `npm run lint` · `npm test` · `npm run test:db`
+- `npm run check:i18n` — flags hardcoded UI strings (`-- --strict` to fail)
+- `node scripts/translate-messages.mjs` — gap-fill locales after editing `src/messages/en.json` (reminded by `.claude/settings.json` hook)
+
+## Invariants
+
+- **i18n:** `[locale]/` via `next-intl` (`src/messages/*.json`, 31 locales) — do not hardcode user-facing strings.
+- **Security:** RLS on all tables; never bypass in app code. Anonymity hides author/org publicly, but real attribution is always stored server-side.
+- **Rendering:** Server Components by default; `"use client"` only when needed.
+- **Domain:** Tag-based moderator-managed taxonomy (no hardcoded enums); lifecycle `submitted → in_review → published | rejected` (+ optional `draft` for problems/solutions); unique-constrained `votes` with cached counts; JSON patch diffs for suggested edits; audited live author edits (`edit_history` / `content_revisions`); verified-org active membership required for moderated success reports.
